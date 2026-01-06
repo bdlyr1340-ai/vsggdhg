@@ -1,0 +1,1763 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>CD PRO - إدارة الاشتراكات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#ffffff; --ink:#0b1220; --muted:#6b7280; --line:#e5e7eb;
+      --primary:#0b1220; --accent:#2563eb;
+      --success:#16a34a; --danger:#ef4444; --warning:#f59e0b;
+      --radius:18px; --shadow2: 0 2px 10px rgba(2,6,23,.06);
+    }
+    html[data-theme="dark"]{
+      --bg:#070b14; --card:#0b1220; --ink:#e5e7eb; --muted:#9ca3af; --line:rgba(226,232,240,.12);
+      --shadow2: 0 8px 20px rgba(0,0,0,.30);
+    }
+    *{ box-sizing:border-box; font-family:"Tajawal",system-ui,-apple-system,Segoe UI,Roboto,Arial; -webkit-tap-highlight-color:transparent; }
+    body{ margin:0; color:var(--ink); background:var(--bg); padding-bottom:84px; }
+    .appbar{ position:sticky; top:0; z-index:50; background: linear-gradient(135deg, #0b1220, #020617); color:#fff; padding:14px 14px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+    .appbar .row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+    .avatar{ width:40px;height:40px; border-radius:14px; display:grid; place-items:center; background: rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.14); font-weight:900; letter-spacing:.6px; overflow:hidden; }
+    .avatar img{ width:100%; height:100%; object-fit:cover; }
+    .brand .txt{ min-width:0; }
+    .brand h1{ margin:0; font-size:1.02rem; font-weight:900; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .brand p{ margin:3px 0 0; font-size:.78rem; opacity:.86; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .actions{ display:flex; gap:8px; }
+    .icon-btn{ border:none; width:42px;height:42px; border-radius:14px; display:grid; place-items:center; cursor:pointer;
+      background: rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.14); transition: transform .12s ease; }
+    .icon-btn:active{ transform: scale(.98); }
+    .icon-btn svg{ width:20px; height:20px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .container{ padding: 14px; max-width: 760px; margin: 0 auto; }
+    .card{ background:var(--card); border:1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow2); padding:14px; margin-bottom:12px; }
+    .card-title{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+    .card-title h2{ margin:0; font-size:.95rem; font-weight:900; }
+    .muted{ color:var(--muted); font-weight:700; font-size:.82rem; }
+    .grid{ display:grid; gap:10px; }
+    .grid.cols-2{ grid-template-columns: repeat(2, 1fr); }
+    .stat{ background: var(--card); border:1px solid var(--line); border-radius: 16px; padding:12px; }
+    .stat b{ display:block; font-weight:900; font-size:1.1rem; }
+    .stat span{ display:block; margin-top:4px; color:var(--muted); font-size:.72rem; font-weight:800; }
+    label{ display:block; font-size:.78rem; font-weight:900; margin-bottom:6px; }
+    input, select, textarea{
+      width:100%; padding:12px 12px; border:1px solid var(--line); border-radius: 14px;
+      background: var(--card); color: var(--ink); outline:none; font-size:.92rem; font-weight:700;
+    }
+    textarea{ min-height: 96px; resize:none; }
+    .row2{ display:flex; gap:10px; }
+    .row2 > div{ flex:1; }
+    .btn{ border:none; border-radius: 16px; padding:12px 12px; font-weight:900; font-size:.9rem; cursor:pointer;
+      display:inline-flex; align-items:center; justify-content:center; gap:8px; transition: transform .12s ease, opacity .12s ease; }
+    .btn:active{ transform: scale(.99); opacity:.95; }
+    .btn.primary{ background: var(--accent); color:#fff; }
+    .btn.soft{ background: var(--card); color: var(--ink); border:1px solid var(--line); }
+    .btn.danger{ background: var(--danger); color:#fff; }
+    .btn.success{ background: var(--success); color:#fff; }
+    .btn.full{ width:100%; }
+    .btn svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .search{ display:flex; gap:8px; align-items:center; }
+    .search .in{ position:relative; flex:1; }
+    .search .in svg{ position:absolute; top:50%; transform: translateY(-50%); right:12px; width:18px;height:18px; stroke: var(--muted); fill:none; stroke-width:2; pointer-events:none; }
+    .search input{ padding-right: 40px; }
+    .chips{ display:flex; gap:8px; overflow:auto; padding-bottom:6px; }
+    .chip{ border:1px solid var(--line); background: var(--card); color: var(--ink); padding:8px 12px;
+      border-radius:999px; font-weight:900; font-size:.78rem; cursor:pointer; white-space:nowrap; }
+    .chip.active{ border-color: rgba(37,99,235,.35); background: rgba(37,99,235,.10); color: var(--accent); }
+    .sub{ background: var(--card); border:1px solid var(--line); border-radius: var(--radius); padding:14px;
+      margin-bottom:10px; box-shadow: var(--shadow2); position:relative; overflow:hidden; }
+    .sub::before{ content:""; position:absolute; inset:0; border-right: 4px solid var(--accent); pointer-events:none; }
+    .sub.expired::before{ border-right-color: var(--danger); }
+    .sub.soon::before{ border-right-color: var(--warning); }
+    .sub.vip::before{ border-right-color: #8b5cf6; }
+    .sub-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .sub-name{ font-weight:900; font-size: 1rem; line-height:1.25; margin:0; }
+    .sub-meta{ margin-top:8px; }
+    .sub-meta div{ margin-top:4px; color:var(--muted); font-weight:800; font-size:.82rem; }
+    .badge{ display:inline-flex; align-items:center; padding:4px 10px; border-radius: 999px; font-weight:900; font-size:.72rem;
+      border:1px solid var(--line); color: var(--ink); background: rgba(148,163,184,.12); margin-inline-start:6px; }
+    .badge.good{ background: rgba(22,163,74,.12); border-color: rgba(22,163,74,.20); color: #15803d; }
+    .badge.bad{ background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.20); color: #b91c1c; }
+    .badge.warn{ background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.22); color: #b45309; }
+    html[data-theme="dark"] .badge.good{ color:#4ade80; }
+    html[data-theme="dark"] .badge.bad{ color:#f87171; }
+    html[data-theme="dark"] .badge.warn{ color:#fbbf24; }
+    .view{ display:none; }
+    .view.active{ display:block; animation: fade .18s ease; }
+    @keyframes fade{ from{ opacity:.2; transform: translateY(6px); } to{ opacity:1; transform:none; } }
+    .bottom{ position:fixed; bottom:0; left:0; right:0; background: var(--card); border-top: 1px solid var(--line); z-index:60;
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -14px 30px rgba(2,6,23,.10); }
+    .nav{ max-width: 760px; margin:0 auto; display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; }
+    .nav button{ border:none; background: transparent; padding:10px 8px; border-radius: 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+      cursor:pointer; color: var(--muted); font-weight:900; font-size:.74rem; }
+    .nav button.active{ background: rgba(37,99,235,.10); color: var(--accent); }
+    .nav svg{ width:22px; height:22px; fill:none; stroke: currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .modal{ position:fixed; inset:0; background: rgba(2,6,23,.45); display:none; align-items:flex-end; justify-content:center; z-index:120; padding: 12px; }
+    .sheet{ width:100%; max-width: 760px; background: var(--card); border:1px solid var(--line); border-bottom:none; border-radius: 22px 22px 0 0;
+      box-shadow: 0 -18px 36px rgba(0,0,0,.22); padding: 14px; max-height: 86vh; overflow:auto; }
+    .sheet h3{ margin: 6px 0 6px; font-size: 1rem; font-weight: 900; }
+    .sheet .subtxt{ margin:0 0 12px; color: var(--muted); font-weight:800; font-size:.82rem; line-height:1.55; }
+    .toast{ position: fixed; top: 70px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 760px;
+      background: rgba(2,6,23,.92); color: #fff; border: 1px solid rgba(255,255,255,.10); border-radius: 18px; padding: 12px 12px;
+      box-shadow: 0 18px 44px rgba(0,0,0,.30); display:none; z-index: 200; backdrop-filter: blur(6px); }
+    .toast .t1{ font-weight:900; margin-bottom:4px; }
+    .toast .t2{ font-weight:700; opacity:.95; line-height:1.55; }
+    .toast .trow{ margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; }
+    .toast .tbtn{ border:none; background: rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.14); color:#fff; border-radius: 14px; padding: 10px 12px; font-weight:900; cursor:pointer; }
+    .receipt-img{ width:100%; max-width:420px; border-radius:18px; border:1px solid var(--line); display:block; margin: 0 auto; }
+  
+    .receipt-modal-wrap{ display:grid; gap:12px; }
+    .receipt-preview{ background: rgba(148,163,184,.08); border:1px solid var(--line); border-radius:18px; padding:12px; }
+    .receipt-preview .hint{ text-align:center; color:var(--muted); font-weight:800; }
+    .receipt-kv{ display:grid; gap:8px; }
+    .receipt-kv .kv{ display:flex; justify-content:space-between; gap:10px; border-bottom:1px dashed rgba(148,163,184,.35); padding:8px 0; }
+    .receipt-kv .k{ color:var(--muted); font-weight:900; }
+    .receipt-kv .v{ font-weight:900; }
+
+  
+    .status-pill{
+      display:inline-flex; align-items:center; justify-content:center;
+      min-width: 84px;
+      padding:6px 12px;
+      border-radius:999px;
+      font-weight:900;
+      font-size:.74rem;
+      border:1px solid var(--line);
+      background: rgba(148,163,184,.10);
+      color: var(--ink);
+    }
+    .status-pill.ok{ background: rgba(22,163,74,.14); border-color: rgba(22,163,74,.28); color: #15803d; }
+    .status-pill.warn{ background: rgba(245,158,11,.16); border-color: rgba(245,158,11,.30); color: #b45309; }
+    .status-pill.bad{ background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.30); color: #b91c1c; }
+    html[data-theme="dark"] .status-pill.ok{ color:#4ade80; }
+    html[data-theme="dark"] .status-pill.warn{ color:#fbbf24; }
+    html[data-theme="dark"] .status-pill.bad{ color:#f87171; }
+
+    .edit-grid{ display:grid; gap:10px; }
+    .edit-row2{ display:flex; gap:10px; }
+    .edit-row2 > div{ flex:1; }
+
+  
+    .quick-actions{
+      display:flex;
+      gap:10px;
+      justify-content:flex-start;
+      margin-top:12px;
+      padding-top:12px;
+      border-top:1px solid var(--line);
+      flex-wrap:wrap;
+    }
+    .qbtn{
+      width:46px;
+      height:42px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: var(--card);
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+      transition: transform .12s ease, opacity .12s ease;
+    }
+    .qbtn:active{ transform: scale(.99); opacity:.96; }
+    .qbtn svg{ width:19px; height:19px; fill:none; stroke: var(--ink); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .qbtn.wa{ background: rgba(22,163,74,.10); border-color: rgba(22,163,74,.22); }
+    .qbtn.wa svg{ stroke: var(--success); }
+    .qbtn.ig{ background: rgba(139,92,246,.10); border-color: rgba(139,92,246,.22); }
+    .qbtn.ig svg{ stroke: #8b5cf6; }
+    .qbtn.rcpt{ background: rgba(37,99,235,.10); border-color: rgba(37,99,235,.22); }
+    .qbtn.rcpt svg{ stroke: var(--accent); }
+    .qbtn.edit{ background: rgba(148,163,184,.10); }
+    .qbtn.more{ background: rgba(148,163,184,.08); }
+    .qbtn.disabled{ opacity:.45; pointer-events:none; }
+    .mini-actions{ display:flex; gap:8px; align-items:center; }
+
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 10.5V21h13V10.5"></path></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><path d="M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"></path><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-12.2 6.8L4 20l1.3-3.6A8 8 0 1 1 20 12z"></path><path d="M8.5 9.5c.2-1 .6-1.4 1.1-1.4.3 0 .7.1.9.4l.6 1c.1.2.1.5 0 .7l-.3.6c.3.7 1.2 1.7 2.1 2.1l.6-.3c.2-.1.5-.1.7 0l1 .6c.3.2.4.6.4.9 0 .5-.4.9-1.4 1.1-1 .2-2.9-.6-4.5-2.1-1.5-1.6-2.3-3.5-2.1-4.5z"></path></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="19" cy="12" r="1.7"></circle></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1-2 1-2-1-2 1-2-1-2 1V2z"></path><path d="M8 6h8"></path><path d="M8 10h8"></path><path d="M8 14h6"></path></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"></path><path d="M19.4 15a7.8 7.8 0 0 0 .1-2l2-1.5-2-3.5-2.4 1a7.9 7.9 0 0 0-1.7-1L15 4h-6l-.4 3a7.9 7.9 0 0 0-1.7 1L4.5 7l-2 3.5 2 1.5a7.8 7.8 0 0 0 .1 2l-2 1.5 2 3.5 2.4-1a7.9 7.9 0 0 0 1.7 1L9 22h6l.4-3a7.9 7.9 0 0 0 1.7-1l2.4 1 2-3.5-2-1.5z"></path>
+    <symbol id="i-ig" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="5" ry="5"></rect>
+      <path d="M16.5 7.5h.01"></path>
+      <circle cx="12" cy="12" r="4"></circle>
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24">
+      <path d="M12 20h9"></path>
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12"></path>
+      <path d="M7 10l5 5 5-5"></path>
+      <path d="M5 21h14"></path>
+    </symbol>
+
+  </symbol>
+  </defs></svg>
+
+  <header class="appbar">
+    <div class="row">
+      <div class="brand">
+        <div class="avatar" id="uiLogo"><span id="uiLogoTxt">CD</span></div>
+        <div class="txt">
+          <h1 id="uiStoreName">CD متجر CD</h1>
+          <p id="uiSubline">إدارة اشتراكات بشكل سلس وبسيط</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" onclick="openQuickSale()" aria-label="بيع سريع"><svg><use href="#i-bolt"></use></svg></button>
+        <button class="icon-btn" onclick="openMenu()" aria-label="القائمة"><svg><use href="#i-menu"></use></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="view-home" class="view active">
+      <div class="card">
+        <div class="card-title"><h2>لوحة اليوم</h2><span class="muted" id="uiTodayLine">—</span></div>
+        <div class="grid cols-2">
+          <div class="stat"><b id="stTodayIncome">0</b><span>دخل اليوم</span></div>
+          <div class="stat"><b id="stTotalIncome">0</b><span>إجمالي الدخل</span></div>
+          <div class="stat"><b id="stActive">0</b><span>مشترك فعّال</span></div>
+          <div class="stat"><b id="stExpSoon">0</b><span id="lblExpSoon">قريب الانتهاء</span></div>
+        </div>
+        <div class="grid cols-2" style="margin-top:10px;">
+          <button class="btn primary full" onclick="go('add')"><svg><use href="#i-plus"></use></svg>إضافة اشتراك</button>
+          <button class="btn soft full" onclick="openReminders()">عرض المنتهي قريباً</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><h2>قائمة قريبة الانتهاء</h2><button class="btn soft" onclick="go('subs')">عرض الكل</button></div>
+        <div id="uiSoonList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><h2>آخر النشاط</h2><button class="btn soft" onclick="clearActivity()">مسح</button></div>
+        <div id="uiActivity"></div>
+      </div>
+    </section>
+
+    <section id="view-subs" class="view">
+      <div class="card">
+        <div class="card-title"><h2>المشتركين</h2><span class="muted" id="uiCountLine">0</span></div>
+
+        <div class="search" style="margin-bottom:10px;">
+          <div class="in"><svg><use href="#i-search"></use></svg><input id="qSub" type="text" placeholder="بحث بالاسم أو الرقم أو الخدمة" oninput="renderSubs()" /></div>
+          <button class="btn soft" onclick="renderSubs()">بحث</button>
+        </div>
+
+        <div class="chips">
+          <button class="chip active" id="f_all" onclick="setFilter('all')">الكل</button>
+          <button class="chip" id="f_active" onclick="setFilter('active')">فعّال</button>
+          <button class="chip" id="f_soon" onclick="setFilter('soon')">قريب الانتهاء</button>
+          <button class="chip" id="f_expired" onclick="setFilter('expired')">منتهي</button>
+          <button class="chip" id="f_unpaid" onclick="setFilter('unpaid')">غير مدفوع</button>
+          <button class="chip" id="f_paid" onclick="setFilter('paid')">مدفوع</button>
+          <button class="chip" id="f_vip" onclick="setFilter('vip')">VIP</button>
+        </div>
+      </div>
+      <div id="uiSubs"></div>
+    </section>
+
+    <section id="view-add" class="view">
+      <div class="card">
+        <div class="card-title"><h2>إضافة اشتراك</h2><span class="muted">سريع ومرتب</span></div>
+
+        <div class="row2">
+          <div><label>الخدمة</label><select id="fService" onchange="applyServiceDefaults()"></select></div>
+          <div><label>المدة</label>
+            <select id="fDuration" onchange="calcEnd(); applyServiceDefaults();">
+              <option value="1">شهر</option><option value="3">3 أشهر</option><option value="12">سنة</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;"><label>اسم الزبون</label><input id="fName" placeholder="الاسم" /></div>
+        <div style="margin-top:10px;"><label>رقم الواتساب</label><input id="fPhone" placeholder="07xxxxxxxxx" /></div>
+
+        <div class="row2" style="margin-top:10px;">
+          <div>
+            <label>يوزر انستقرام (اختياري)</label>
+            <input id="fIG" placeholder="@username" />
+          </div>
+          <div>
+            <label>اسم/يوزر واتساب (اختياري)</label>
+            <input id="fWAUser" placeholder="اسم الحساب (اختياري)" />
+          </div>
+        </div>
+
+
+        <div class="row2" style="margin-top:10px;">
+          <div><label>المبلغ (دينار)</label><input id="fPrice" type="number" value="15000" /></div>
+          <div><label>VIP</label><select id="fVip"><option value="no">لا</option><option value="yes">نعم</option></select></div>
+        </div>
+
+        <div class="row2" style="margin-top:10px;">
+          <div><label>تاريخ البدء</label><input id="fStart" type="date" onchange="calcEnd()" /></div>
+          <div><label>تاريخ النهاية</label><input id="fEnd" type="date" disabled /></div>
+        </div>
+
+        <div style="margin-top:10px;"><label>ملاحظة (اختياري)</label><textarea id="fNote" placeholder="ملاحظة"></textarea></div>
+
+        <button class="btn primary full" style="margin-top:12px;" onclick="addCustomer()">حفظ الاشتراك</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom" aria-label="التنقل">
+    <div class="nav">
+      <button id="nav-home" class="active" onclick="go('home')"><svg><use href="#i-home"></use></svg>الرئيسية</button>
+      <button id="nav-subs" onclick="go('subs')"><svg><use href="#i-users"></use></svg>المشتركين</button>
+      <button id="nav-add" onclick="go('add')"><svg><use href="#i-plus"></use></svg>إضافة</button>
+    </div>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <div class="t1" id="toastT">—</div>
+    <div class="t2" id="toastB">—</div>
+    <div class="trow" id="toastActions" style="display:none;"></div>
+  </div>
+
+  <div id="modal" class="modal" onclick="closeModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()"><div id="modalBody"></div></div>
+  </div>
+
+  <script>
+    // structuredClone polyfill (for older Android WebView)
+    if(typeof window.structuredClone !== 'function'){
+      window.structuredClone = (obj)=> JSON.parse(JSON.stringify(obj));
+    }
+
+    function bridgeSend(str){
+      try{
+        if(window.Kodular && window.Kodular.setWebViewString){ window.Kodular.setWebViewString(str); return true; }
+        if(window.AppInventor && window.AppInventor.setWebViewString){ window.AppInventor.setWebViewString(str); return true; }
+      }catch(e){}
+      return false;
+    }
+    function openExternal(url){
+      if(bridgeSend("OPEN_URL:" + url)) return;
+      window.open(url, "_blank");
+    }
+
+    const DEFAULT_SETTINGS = {
+      storeName: "CD متجر CD",
+      whatsappOwner: "07700000000",
+      instagramUrl: "",
+      theme: "system",
+      accent: "#2563eb",
+      remindDaysBefore: 1,
+      paymentMethods: ["كاش", "ماستر سوبر كي", "اساسيل", "USDT"],
+
+      waTemplates: {
+        reminder:
+`*{store}*
+السلام عليكم {name}
+تنبيه: اشتراك {service} سينتهي بتاريخ {end}.
+المتبقي: {daysLeftHuman}
+
+هل ترغب بالتجديد؟
+رد بكلمة: نعم`,
+        status:
+`*{store}*
+مرحباً {name}
+الخدمة: {service}
+الانتهاء: {end}
+المتبقي: {daysLeftHuman}
+الحالة: {paidStatus}`,
+        thanks:
+`*{store}*
+شكراً {name}
+تم استلام الدفع بنجاح ✅
+الخدمة: {service}
+الانتهاء: {end}`
+      },
+
+      services: [
+        { name:"ChatGPT Plus", prices:{ "1":15000, "3":45000, "12":180000 } },
+        { name:"ChatGPT Pro",  prices:{ "1":25000, "3":75000, "12":300000 } },
+        { name:"Gemini",       prices:{ "1":15000, "3":45000, "12":180000 } },
+        { name:"Canva Pro",    prices:{ "1":15000, "3":45000, "12":180000 } },
+        { name:"CapCut Pro",   prices:{ "1":15000, "3":45000, "12":180000 } },
+        { name:"YouTube",      prices:{ "1":15000, "3":45000, "12":180000 } }
+      ],
+      logoDataUrl: "",
+      superKeyIconDataUrl: ""
+    };
+
+    const K_SETTINGS  = "cd_pro_settings_v5";
+    const K_CUSTOMERS = "cd_pro_customers_v5";
+    const K_SALES     = "cd_pro_sales_v5";
+    const K_ACTIVITY  = "cd_pro_activity_v5";
+
+    function load(key, fallback){ try{ const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }catch(e){ return fallback; } }
+    function save(key, value){ try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){ console.warn('localStorage blocked', e); } }
+    function deepMerge(target, src){
+      if(!src || typeof src !== "object") return target;
+      for(const k of Object.keys(src)){
+        const v = src[k];
+        if(v && typeof v === "object" && !Array.isArray(v)){
+          if(!target[k] || typeof target[k] !== "object" || Array.isArray(target[k])) target[k] = {};
+          deepMerge(target[k], v);
+        }else target[k] = v;
+      }
+      return target;
+    }
+
+    function uid(){ return (Date.now()+"_"+Math.random().toString(16).slice(2)); }
+    function nowISO(){ return new Date().toISOString(); }
+    function ymd(d=new Date()){
+      const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const m = String(x.getMonth()+1).padStart(2,"0");
+      const day = String(x.getDate()).padStart(2,"0");
+      return `${x.getFullYear()}-${m}-${day}`;
+    }
+    function parseYMD(s){ if(!s) return null; const p = String(s).split("-"); if(p.length!==3) return null; return new Date(Number(p[0]), Number(p[1])-1, Number(p[2])); }
+    function daysLeft(endYmd){
+      const end = parseYMD(endYmd); if(!end) return null;
+      const today = parseYMD(ymd());
+      const ms = end.getTime() - today.getTime();
+      return Math.round(ms / 86400000);
+    }
+    function daysLeftHuman(dl){
+      if(dl === null || dl === undefined) return "—";
+      if(dl < 0) return `منتهي منذ ${Math.abs(dl)} يوم`;
+      if(dl === 0) return "اليوم";
+      if(dl === 1) return "غداً";
+      return `${dl} أيام`;
+    }
+    function money(n){ const x = Number(n||0); return x.toLocaleString("ar-IQ") + " د.ع"; }
+    function cleanPhone(p){ return String(p||"").replace(/\s+/g,"").trim(); }
+    function escapeHtml(s){ return String(s||"").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    function toWA(phone){
+      let p = cleanPhone(phone);
+      if(p.startsWith("07")) p = "964" + p.substring(1);
+      p = p.replace(/^\+/, "");
+      return p;
+    }
+    function formatTemplate(tpl, data){
+      const s = String(tpl||"");
+      return s.replace(/\{(\w+)\}/g, (_,k)=> (data[k]!==undefined && data[k]!==null) ? String(data[k]) : "");
+    }
+
+    function getRemindDays(){ const x = Number(settings.remindDaysBefore); if(Number.isFinite(x)) return Math.max(0, Math.min(14, Math.floor(x))); return 1; }
+
+    let settings = deepMerge(structuredClone(DEFAULT_SETTINGS), load(K_SETTINGS, {}));
+    let customers = load(K_CUSTOMERS, []);
+    let sales = load(K_SALES, []);
+    let activity = load(K_ACTIVITY, []);
+    let filter = "all";
+    let lastDeleted = null;
+
+    function applyTheme(){
+      document.documentElement.style.setProperty("--accent", settings.accent || DEFAULT_SETTINGS.accent);
+      let t = String(settings.theme || "system");
+      if(!["system","light","dark"].includes(t)) t = "system";
+      let finalTheme = t;
+      if(t==="system"){
+        finalTheme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", finalTheme);
+    }
+
+    function normalizeServices(){ if(!Array.isArray(settings.services) || settings.services.length===0) settings.services = structuredClone(DEFAULT_SETTINGS.services); }
+    function renderServicesSelect(){
+      normalizeServices();
+      const sel = document.getElementById("fService");
+      const prev = sel.value;
+      sel.innerHTML = "";
+      settings.services.forEach(s=>{ const opt = document.createElement("option"); opt.value = s.name; opt.textContent = s.name; sel.appendChild(opt); });
+      if(prev && Array.from(sel.options).some(o=>o.value===prev)) sel.value = prev;
+      else sel.value = settings.services[0]?.name || "خدمة";
+    }
+    function serviceByName(name){ normalizeServices(); return settings.services.find(s=> String(s.name)===String(name)); }
+    function getServicePrice(serviceName, months){
+      const svc = serviceByName(serviceName); if(!svc) return null;
+      const m = String(months||1);
+      if(svc.prices && svc.prices[m] !== undefined) return Number(svc.prices[m]||0);
+      return null;
+    }
+    function applyServiceDefaults(){
+      const svcName = document.getElementById("fService").value;
+      const dm = Number(document.getElementById("fDuration").value||1);
+      const price = getServicePrice(svcName, dm);
+      const f = document.getElementById("fPrice");
+      if(price !== null && Number.isFinite(price)){
+        if(!f.value || Number(f.value)<=0 || f.dataset.auto==="1"){ f.value = price; f.dataset.auto = "1"; }
+      }
+    }
+    function calcEnd(){
+      const start = parseYMD(document.getElementById("fStart").value);
+      const dm = Number(document.getElementById("fDuration").value||1);
+      if(!start) return;
+      const end = new Date(start.getFullYear(), start.getMonth()+dm, start.getDate());
+      document.getElementById("fEnd").value = ymd(end);
+    }
+
+    function sumIncomeAll(){
+      const paidSum = customers.reduce((s,c)=> s + (c.paid ? Number(c.price||0) : 0), 0);
+      const salesSum = sales.reduce((s,x)=> s + Number(x.amount||0), 0);
+      return paidSum + salesSum;
+    }
+    function sumIncomeToday(){
+      const todayKey = ymd();
+      const paidToday = customers.reduce((s,c)=>{
+        if(!c.paid || !c.paidAt) return s;
+        const k = ymd(new Date(c.paidAt));
+        return s + (k===todayKey ? Number(c.price||0) : 0);
+      }, 0);
+      const salesToday = sales.reduce((s,x)=> (ymd(new Date(x.ts))===todayKey ? s + Number(x.amount||0) : s), 0);
+      return paidToday + salesToday;
+    }
+    function countActive(){ return customers.filter(c=>{ const dl = daysLeft(c.end); return dl !== null && dl >= 0; }).length; }
+    function countSoon(){
+      const d = getRemindDays();
+      return customers.filter(c=>{ const dl = daysLeft(c.end); return dl !== null && dl >= 0 && dl <= d; }).length;
+    }
+
+    function go(view){
+      const views = ["home","subs","add"];
+      views.forEach(v=>{
+        document.getElementById("view-"+v).classList.toggle("active", v===view);
+        document.getElementById("nav-"+v).classList.toggle("active", v===view);
+      });
+      if(view==="home") renderHome();
+      if(view==="subs") renderSubs();
+      if(view==="add") renderAddInit();
+      window.scrollTo({ top:0, behavior:"smooth" });
+    }
+
+    function addActivity(type, text, amount=null){
+      activity.unshift({ id: uid(), ts: nowISO(), type, text, amount });
+      activity = activity.slice(0, 120);
+      save(K_ACTIVITY, activity);
+    }
+    function clearActivity(){
+      if(!confirm("مسح سجل النشاط؟")) return;
+      activity = [];
+      save(K_ACTIVITY, activity);
+      renderHome();
+      showToast("تم", "تم مسح سجل النشاط");
+    }
+
+    let toastTimer = null;
+    function showToast(t, b, actions=null, ms=3200){
+      const box = document.getElementById("toast");
+      document.getElementById("toastT").textContent = t || "—";
+      document.getElementById("toastB").textContent = b || "—";
+      const row = document.getElementById("toastActions");
+      row.innerHTML = "";
+      if(actions && actions.length){
+        row.style.display = "flex";
+        actions.forEach(a=>{
+          const btn = document.createElement("button");
+          btn.className = "tbtn";
+          btn.textContent = a.label;
+          btn.onclick = ()=>{ try{ a.action(); }catch(e){} hideToast(); };
+          row.appendChild(btn);
+        });
+      }else row.style.display = "none";
+      box.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=> hideToast(), ms);
+    }
+    function hideToast(){ document.getElementById("toast").style.display = "none"; clearTimeout(toastTimer); }
+
+    function showModal(html){ document.getElementById("modalBody").innerHTML = html; document.getElementById("modal").style.display = "flex"; }
+    function hideModal(){ document.getElementById("modal").style.display = "none"; }
+    function closeModal(e){ if(e.target && e.target.id==="modal") hideModal(); }
+
+    function addCustomer(){
+      const name = (document.getElementById("fName").value||"").trim();
+      const phone = (document.getElementById("fPhone").value||"").trim();
+      const igUser = normalizeHandle(document.getElementById("fIG")?.value || "");
+      const waUser = (document.getElementById("fWAUser")?.value || "").trim();
+      if(!name || !phone) return alert("اكتب الاسم والرقم أولاً");
+
+      const cp = cleanPhone(phone);
+      const existingPhone = customers.find(x=> cleanPhone(x.phone)===cp);
+      if(existingPhone){
+        const ok = confirm(`هذا الرقم موجود مسبقاً باسم: ${existingPhone.name}\nهل تريد الإضافة مع ذلك؟`);
+        if(!ok) return;
+      }
+
+      const service = document.getElementById("fService").value || "خدمة";
+      const dm = Number(document.getElementById("fDuration").value||1);
+      const start = document.getElementById("fStart").value || ymd();
+      const end = document.getElementById("fEnd").value || ymd();
+      const price = Number(document.getElementById("fPrice").value||0);
+
+      const c = { id: uid(), name, phone, service, durationMonths: dm, start, end, price,
+        paid:false, paidAt:null, paidMethod:"", vip: (document.getElementById("fVip").value === "yes"),
+        note: (document.getElementById("fNote").value||"").trim(), createdAt: nowISO()
+      };
+
+      customers.unshift(c);
+      save(K_CUSTOMERS, customers);
+      addActivity("add", `تمت إضافة اشتراك: ${name}`, price);
+
+      document.getElementById("fName").value="";
+      document.getElementById("fPhone").value="";
+      document.getElementById("fNote").value="";
+      document.getElementById("fVip").value="no";
+      document.getElementById("fPrice").dataset.auto="1";
+      applyServiceDefaults();
+
+      showToast("تم الحفظ", "تمت إضافة الاشتراك بنجاح");
+      go("subs");
+    }
+
+    function statusOf(c){
+      const dl = daysLeft(c.end);
+      const expired = (dl !== null && dl < 0);
+      const soon = (dl !== null && dl >= 0 && dl <= getRemindDays());
+      return { dl, expired, soon };
+    }
+
+    function setFilter(f){
+      filter = f;
+      ["all","active","soon","expired","unpaid","paid","vip"].forEach(x=> document.getElementById("f_"+x).classList.toggle("active", x===f));
+      renderSubs();
+    }
+
+    function togglePaidFlow(id){
+      const c = customers.find(x=>x.id===id);
+      if(!c) return;
+
+      if(c.paid){
+        if(!confirm("إلغاء الدفع؟")) return;
+        c.paid=false; c.paidAt=null; c.paidMethod="";
+        save(K_CUSTOMERS, customers);
+        addActivity("unpay", `تم إلغاء الدفع: ${c.name}`, Number(c.price||0));
+        showToast("تم", "تم إلغاء الدفع");
+        renderHome(); renderSubs();
+        return;
+      }
+
+      const opts = (settings.paymentMethods && settings.paymentMethods.length) ? settings.paymentMethods : DEFAULT_SETTINGS.paymentMethods;
+      const body = `
+        <h3>تسجيل الدفع</h3>
+        <p class="subtxt">اختر طريقة الدفع ثم اضغط حفظ.</p>
+        <label>طريقة الدفع</label>
+        <select id="pmSel">${opts.map(x=> `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join("")}</select>
+        <div class="grid cols-2" style="margin-top:12px;">
+          <button class="btn success full" onclick="confirmPaid('${id}')">حفظ</button>
+          <button class="btn soft full" onclick="hideModal()">إلغاء</button>
+        </div>
+      `;
+      showModal(body);
+    }
+
+    function confirmPaid(id){
+      const c = customers.find(x=>x.id===id);
+      if(!c) return;
+      c.paid=true; c.paidAt=nowISO(); c.paidMethod=(document.getElementById("pmSel")?.value||"").trim();
+      save(K_CUSTOMERS, customers);
+      addActivity("pay", `تم تسجيل دفع: ${c.name}${c.paidMethod? " ("+c.paidMethod+")":""}`, Number(c.price||0));
+      hideModal();
+      showToast("تم", "تم تسجيل الدفع");
+      renderHome(); renderSubs();
+    }
+
+    function confirmRenew(id){
+      const c = customers.find(x=>x.id===id); if(!c) return;
+      const dm = Math.max(1, Number(c.durationMonths||1));
+      const start = parseYMD(ymd());
+      const end = new Date(start.getFullYear(), start.getMonth()+dm, start.getDate());
+      c.start = ymd(start); c.end = ymd(end);
+      c.paid=false; c.paidAt=null; c.paidMethod="";
+      save(K_CUSTOMERS, customers);
+      addActivity("renew", `تم تجديد الاشتراك: ${c.name}`, null);
+      hideModal();
+      showToast("تم", "تم تجديد الاشتراك");
+      renderHome(); renderSubs();
+    }
+
+    
+    function openEdit(id){
+      const c = customers.find(x=>x.id===id);
+      if(!c) return;
+
+      normalizeServices();
+      const svcOpts = settings.services.map(s=>`<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join("");
+
+      const body = `
+        <h3>تعديل بيانات المشترك</h3>
+        <p class="subtxt">عدّل الاسم/الرقم/الخدمة/التواريخ/السعر/المدة. كل شيء ديناميكي.</p>
+
+        <div class="edit-grid">
+          <div>
+            <label>اسم الزبون</label>
+            <input id="eName" value="${escapeHtml(c.name)}" />
+          </div>
+
+          <div>
+            <label>رقم الواتساب</label>
+            <input id="ePhone" value="${escapeHtml(c.phone)}" />
+          </div>
+
+          <div class="edit-row2">
+            <div>
+              <label>يوزر انستقرام (اختياري)</label>
+              <input id="eIG" value="${escapeHtml(c.igUser||"")}" placeholder="@username" />
+            </div>
+            <div>
+              <label>اسم/يوزر واتساب (اختياري)</label>
+              <input id="eWAUser" value="${escapeHtml(c.waUser||"")}" placeholder="اسم الحساب" />
+            </div>
+          </div>
+
+          <div class="edit-row2">
+            <div>
+              <label>الخدمة</label>
+              <select id="eService">${svcOpts}</select>
+            </div>
+            <div>
+              <label>المدة (شهر)</label>
+              <select id="eDur">
+                <option value="1">1</option>
+                <option value="3">3</option>
+                <option value="12">12</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="edit-row2">
+            <div>
+              <label>تاريخ البدء</label>
+              <input id="eStart" type="date" value="${escapeHtml(c.start)}" />
+            </div>
+            <div>
+              <label>تاريخ الانتهاء</label>
+              <input id="eEnd" type="date" value="${escapeHtml(c.end)}" />
+            </div>
+          </div>
+
+          <div class="edit-row2">
+            <div>
+              <label>السعر (دينار)</label>
+              <input id="ePrice" type="number" value="${Number(c.price||0)}" />
+            </div>
+            <div>
+              <label>VIP</label>
+              <select id="eVip">
+                <option value="no">لا</option>
+                <option value="yes">نعم</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label>ملاحظة</label>
+            <textarea id="eNote" style="min-height:90px;">${escapeHtml(c.note||"")}</textarea>
+          </div>
+
+          <div class="grid cols-2">
+            <button class="btn soft full" onclick="editAutoEnd()">تحديث النهاية تلقائياً</button>
+            <button class="btn primary full" onclick="saveEdit('${c.id}')">حفظ التعديل</button>
+          </div>
+
+          <div class="grid cols-2">
+            <button class="btn soft full" onclick="openActions('${c.id}')">رجوع</button>
+            <button class="btn soft full" onclick="hideModal()">إغلاق</button>
+          </div>
+        </div>
+      `;
+      showModal(body);
+
+      setTimeout(()=>{
+        document.getElementById("eService").value = c.service;
+        document.getElementById("eDur").value = String(c.durationMonths||1);
+        document.getElementById("eVip").value = c.vip ? "yes" : "no";
+        document.getElementById("eService").onchange = ()=> editAutoPrice();
+        document.getElementById("eDur").onchange = ()=> editAutoPrice();
+      },0);
+    }
+
+    function editAutoEnd(){
+      const start = parseYMD(document.getElementById("eStart").value);
+      const dm = Number(document.getElementById("eDur").value||1);
+      if(!start) return;
+      const end = new Date(start.getFullYear(), start.getMonth()+dm, start.getDate());
+      document.getElementById("eEnd").value = ymd(end);
+      showToast("تم", "تم تحديث تاريخ الانتهاء");
+    }
+
+    function editAutoPrice(){
+      const svc = document.getElementById("eService").value;
+      const dm = Number(document.getElementById("eDur").value||1);
+      const p = getServicePrice(svc, dm);
+      if(p!==null && Number.isFinite(p)){
+        const priceEl = document.getElementById("ePrice");
+        if(!priceEl.value || Number(priceEl.value)<=0){
+          priceEl.value = p;
+        }
+      }
+    }
+
+    function saveEdit(id){
+      const i = customers.findIndex(x=>x.id===id);
+      if(i<0) return;
+      const c = customers[i];
+
+      const name = (document.getElementById("eName").value||"").trim();
+      const phone = (document.getElementById("ePhone").value||"").trim();
+      if(!name || !phone) return alert("اكتب الاسم والرقم أولاً");
+
+      c.name = name;
+      c.phone = phone;
+      c.service = document.getElementById("eService").value || c.service;
+      c.durationMonths = Number(document.getElementById("eDur").value||c.durationMonths||1);
+      c.start = document.getElementById("eStart").value || c.start;
+      c.end = document.getElementById("eEnd").value || c.end;
+      c.price = Number(document.getElementById("ePrice").value||c.price||0);
+      c.vip = (document.getElementById("eVip").value === "yes");
+      c.note = (document.getElementById("eNote").value||"").trim();
+
+      save(K_CUSTOMERS, customers);
+      addActivity("edit", `تم تعديل بيانات: ${c.name}`, null);
+      showToast("تم", "تم حفظ التعديل");
+      renderHome(); renderSubs();
+      openActions(id);
+    }
+
+function deleteCustomer(id){
+      const i = customers.findIndex(x=>x.id===id);
+      if(i<0) return;
+      if(!confirm("حذف الزبون؟")) return;
+      lastDeleted = customers[i];
+      customers.splice(i,1);
+      save(K_CUSTOMERS, customers);
+      addActivity("del", `تم حذف: ${lastDeleted.name}`, null);
+      hideModal();
+      renderHome(); renderSubs();
+      showToast("تم الحذف", "يمكنك التراجع خلال ثواني", [{ label:"تراجع", action: undoDelete }], 6500);
+    }
+    function undoDelete(){
+      if(!lastDeleted) return;
+      customers.unshift(lastDeleted);
+      save(K_CUSTOMERS, customers);
+      addActivity("undo", `تم التراجع عن الحذف: ${lastDeleted.name}`, null);
+      lastDeleted = null;
+      hideToast();
+      renderHome(); renderSubs();
+      showToast("تم", "تم التراجع عن الحذف");
+    }
+
+    // ===== RECEIPT CANVAS (صورة بدون مكتبات) =====
+    const RECEIPT_W = 900, RECEIPT_H = 1400;
+
+    function isSuperKeyMethod(m){
+      const s = String(m||"").toLowerCase();
+      return s.includes("سوبر") || s.includes("super") || s.includes("كي");
+    }
+
+    // ===== WHATSAPP =====
+    function sendWA(id, mode="auto"){
+      const c = customers.find(x=>x.id===id);
+      if(!c) return;
+
+      const st = statusOf(c);
+      let m = mode;
+      const remindDays = getRemindDays();
+      if(m==="auto"){
+        if(st.dl !== null && st.dl >= 0 && st.dl <= remindDays) m = "reminder";
+        else m = "status";
+      }
+
+    function normalizeHandle(s){
+      return String(s||"").trim().replace(/^@+/, "").replace(/\s+/g,"");
+    }
+
+    function openIG(id){
+      const c = customers.find(x=>x.id===id);
+      if(!c) return;
+      const u = normalizeHandle(c.igUser || "");
+      if(u){
+        // DM link (best effort)
+        openExternal(`https://ig.me/m/${encodeURIComponent(u)}`);
+        return;
+      }
+      // fallback to store instagram
+      if(settings.instagramUrl){
+        openExternal(settings.instagramUrl);
+        return;
+      }
+      alert("لا يوجد يوزر انستقرام لهذا الزبون.");
+    }
+
+    function contactAuto(id){
+      const c = customers.find(x=>x.id===id);
+      if(!c) return;
+      const u = normalizeHandle(c.igUser || "");
+      if(u) openIG(id);
+      else sendWA(id, "auto");
+    }
+
+    function copyText(txt){
+      const t = String(txt||"");
+      if(!t) return;
+      navigator.clipboard?.writeText(t).then(()=> showToast("تم", "تم النسخ")).catch(()=> alert("لم ينجح النسخ"));
+    }
+
+    function openContactCenter(initial="soon"){
+      const body = `
+        <h3>مركز التواصل</h3>
+        <p class="subtxt">تواصل سريع مع الزبائن (واتساب / انستقرام) + تنزيل الوصل مباشرة.</p>
+
+        <div class="chips" style="margin-top:6px;">
+          <button class="chip" id="cc_soon" onclick="renderContactCenter('soon')">قريب الانتهاء</button>
+          <button class="chip" id="cc_expired" onclick="renderContactCenter('expired')">منتهي</button>
+          <button class="chip" id="cc_unpaid" onclick="renderContactCenter('unpaid')">غير مدفوع</button>
+          <button class="chip" id="cc_all" onclick="renderContactCenter('all')">الكل</button>
+        </div>
+
+        <div id="ccList" style="margin-top:10px;"></div>
+
+        <div class="grid cols-2" style="margin-top:12px;">
+          <button class="btn soft full" onclick="hideModal()">إغلاق</button>
+          <button class="btn primary full" onclick="go('subs'); hideModal();">فتح قائمة المشتركين</button>
+        </div>
+      `;
+      showModal(body);
+      setTimeout(()=> renderContactCenter(initial), 0);
+    }
+
+    function renderContactCenter(mode){
+      const host = document.getElementById("ccList");
+      if(!host) return;
+
+      ["soon","expired","unpaid","all"].forEach(k=>{
+        const b = document.getElementById("cc_"+k);
+        if(b) b.classList.toggle("active", k===mode);
+      });
+
+      const d = getRemindDays();
+      const list = customers
+        .map(c=> ({c, st: statusOf(c)}))
+        .filter(x=>{
+          if(mode==="soon") return x.st.dl!==null && x.st.dl>=0 && x.st.dl<=d;
+          if(mode==="expired") return x.st.dl!==null && x.st.dl<0;
+          if(mode==="unpaid") return !x.c.paid;
+          return true;
+        })
+        .sort((a,b)=> (a.st.dl ?? 999999) - (b.st.dl ?? 999999))
+        .slice(0, 40);
+
+      if(!list.length){
+        host.innerHTML = `<div class="muted">لا يوجد</div>`;
+        return;
+      }
+
+      host.innerHTML = list.map(x=>{
+        const c = x.c, st=x.st;
+        const statusPill = st.expired ? `<span class="status-pill bad">منتهي</span>` : (st.soon ? `<span class="status-pill warn">قريب</span>` : `<span class="status-pill ok">فعّال</span>`);
+        const paidPill = c.paid ? `<span class="status-pill ok">مدفوع</span>` : `<span class="status-pill bad">غير مدفوع</span>`;
+        const igDis = normalizeHandle(c.igUser||"") ? "" : "disabled";
+        return `
+          <div class="sub ${st.expired?"expired":""} ${st.soon?"soon":""} ${c.vip?"vip":""}">
+            <div class="sub-top">
+              <div style="min-width:0;">
+                <div class="sub-name" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.name)}</span>
+                  ${statusPill} ${paidPill}
+                </div>
+                <div class="sub-meta">
+                  <div>الخدمة: ${escapeHtml(c.service)} • الانتهاء: <b style="${st.expired?'color:#b91c1c;':(st.soon?'color:#b45309;':'')}">${escapeHtml(c.end)}</b></div>
+                  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <span onclick="copyText('${escapeHtml(cleanPhone(c.phone))}')" style="cursor:pointer;">📋 ${escapeHtml(cleanPhone(c.phone))}</span>
+                    ${c.igUser ? `<span onclick="copyText('${escapeHtml(normalizeHandle(c.igUser))}')" style="cursor:pointer;">📋 IG: ${escapeHtml(normalizeHandle(c.igUser))}</span>` : ``}
+                  </div>
+                </div>
+              </div>
+
+              <div class="mini-actions">
+                <button class="qbtn wa" onclick="sendWA('${c.id}','auto')" aria-label="واتساب"><svg><use href="#i-wa"></use></svg></button>
+                <button class="qbtn ig ${igDis}" onclick="openIG('${c.id}')" aria-label="انستقرام"><svg><use href="#i-ig"></use></svg></button>
+                <button class="qbtn rcpt" onclick="downloadReceiptPng('${c.id}')" aria-label="تنزيل الوصل"><svg><use href="#i-download"></use></svg></button>
+                <button class="qbtn more" onclick="openActions('${c.id}')" aria-label="تفاصيل"><svg><use href="#i-more"></use></svg></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+
+      const phone = toWA(c.phone);
+      if(!phone) return alert("رقم غير صحيح");
+
+      const data = {
+        store: settings.storeName,
+        name: c.name,
+        service: c.service,
+        end: c.end,
+        daysLeftHuman: daysLeftHuman(st.dl),
+        paidStatus: c.paid ? "مدفوع" : "غير مدفوع"
+      };
+
+      const tplR = settings.waTemplates?.reminder || DEFAULT_SETTINGS.waTemplates.reminder;
+      const tplS = settings.waTemplates?.status   || DEFAULT_SETTINGS.waTemplates.status;
+      const tplT = settings.waTemplates?.thanks   || DEFAULT_SETTINGS.waTemplates.thanks;
+
+      let tpl = tplS;
+      if(m==="reminder") tpl = tplR;
+      if(m==="thanks") tpl = tplT;
+
+      const msg = formatTemplate(tpl, data);
+
+      // نشاط
+      addActivity("wa", `واتساب (${m}): ${c.name}`, null);
+
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+      openExternal(url);
+    }
+
+
+    function dataUrlToBlob(dataUrl){
+      const parts = String(dataUrl).split(",");
+      const mime = parts[0].match(/:(.*?);/)[1];
+      const bstr = atob(parts[1]);
+      let n = bstr.length;
+      const u8 = new Uint8Array(n);
+      while(n--) u8[n] = bstr.charCodeAt(n);
+      return new Blob([u8], { type: mime });
+    }
+
+    const __imgCache = new Map();
+    function loadImage(src){
+      return new Promise((resolve, reject)=>{
+        if(!src) return reject(new Error("no src"));
+        if(__imgCache.has(src)) return resolve(__imgCache.get(src));
+        const img = new Image();
+        img.onload = ()=>{ __imgCache.set(src, img); resolve(img); };
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+    function coverRect(iw, ih, tw, th){
+      const ir = iw/ih, tr = tw/th;
+      let dw, dh, dx, dy;
+      if(ir > tr){ dh = th; dw = dh*ir; dx = (tw - dw)/2; dy = 0; }
+      else{ dw = tw; dh = dw/ir; dx = 0; dy = (th - dh)/2; }
+      return {dw,dh,dx,dy};
+    }
+
+    async function buildReceiptDataUrl(c){
+      const canvas = document.createElement("canvas");
+      canvas.width = RECEIPT_W; canvas.height = RECEIPT_H;
+      const ctx = canvas.getContext("2d");
+
+      // background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,RECEIPT_W,RECEIPT_H);
+
+      // accent stripe
+      ctx.fillStyle = settings.accent || "#2563eb";
+      ctx.fillRect(RECEIPT_W-14, 0, 14, RECEIPT_H);
+
+      const rrect = (x,y,w,h,r)=>{
+        const rr = Math.min(r, w/2, h/2);
+        ctx.beginPath();
+        ctx.moveTo(x+rr,y);
+        ctx.arcTo(x+w,y,x+w,y+h,rr);
+        ctx.arcTo(x+w,y+h,x,y+h,rr);
+        ctx.arcTo(x,y+h,x,y,rr);
+        ctx.arcTo(x,y,x+w,y,rr);
+        ctx.closePath();
+      };
+      const textR = (txt,x,y,size=30,weight=800,color="#0b1220")=>{
+        ctx.save();
+        ctx.direction = "rtl";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = color;
+        ctx.font = `${weight} ${size}px Tajawal, Arial`;
+        ctx.fillText(String(txt||""), x, y);
+        ctx.restore();
+      };
+      const textL = (txt,x,y,size=24,weight=800,color="#0b1220")=>{
+        ctx.save();
+        ctx.direction = "ltr";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = color;
+        ctx.font = `${weight} ${size}px Tajawal, Arial`;
+        ctx.fillText(String(txt||""), x, y);
+        ctx.restore();
+      };
+const drawRtlFit = (txt, xRight, y, maxW, size=30, weight=900, color="#0b1220")=>{
+        ctx.save();
+        ctx.direction = "rtl";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = color;
+        ctx.font = `${weight} ${size}px Tajawal, Arial`;
+        let s = String(txt||"");
+        // If too wide, truncate and add ellipsis
+        if(maxW && maxW > 0){
+          while(s.length > 2 && ctx.measureText(s).width > maxW){
+            s = s.slice(0, -1);
+          }
+          if(ctx.measureText(String(txt||"")).width > maxW) s = s.slice(0, Math.max(1, s.length-1)) + "…";
+        }
+        ctx.fillText(s, xRight, y);
+        ctx.restore();
+      };
+            const line = (x1,y1,x2,y2,alpha=0.12)=>{
+        ctx.save(); ctx.globalAlpha = alpha;
+        ctx.strokeStyle = "#0b1220"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+        ctx.restore();
+      };
+
+      const pad = 46;
+      const cardX = pad, cardY = 44, cardW = RECEIPT_W - pad*2 - 18, cardH = 240;
+
+      // header card
+      ctx.save();
+      ctx.shadowColor = "rgba(2,6,23,.10)";
+      ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+      ctx.fillStyle = "#ffffff";
+      rrect(cardX, cardY, cardW, cardH, 34); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = "rgba(2,6,23,.10)"; ctx.lineWidth = 2;
+      rrect(cardX, cardY, cardW, cardH, 34); ctx.stroke();
+
+      // logo
+      const logoSize = 120;
+      const logoX = cardX + cardW - 40 - logoSize;
+      const logoY = cardY + 38;
+
+      ctx.save();
+      rrect(logoX, logoY, logoSize, logoSize, 28); ctx.clip();
+      ctx.fillStyle = "rgba(37,99,235,.10)";
+      ctx.fillRect(logoX, logoY, logoSize, logoSize);
+      ctx.restore();
+
+      if(settings.logoDataUrl){
+        try{
+          const img = await loadImage(settings.logoDataUrl);
+          ctx.save();
+          rrect(logoX, logoY, logoSize, logoSize, 28); ctx.clip();
+          const {dw,dh,dx,dy} = coverRect(img.width, img.height, logoSize, logoSize);
+          ctx.drawImage(img, logoX+dx, logoY+dy, dw, dh);
+          ctx.restore();
+        }catch(e){
+          textL("CD", logoX+34, logoY+36, 54, 900, "#2563eb");
+        }
+      }else{
+        textL((settings.storeName||"CD").slice(0,2).toUpperCase(), logoX+30, logoY+36, 50, 900, "#2563eb");
+      }
+
+      // title/meta
+      // title/meta (fit so it won't overlap logo)
+      const xTitle = Math.min(cardX+cardW-40, logoX-22);
+      const maxTitleW = xTitle - (cardX+40);
+      drawRtlFit(settings.storeName || "CD متجر CD", xTitle, cardY+44, maxTitleW, 46, 900, "#0b1220");
+
+      const issued = `التاريخ: ${ymd()}  |  الساعة: ${new Date().toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"})}`;
+      drawRtlFit(issued, xTitle, cardY+112, maxTitleW, 26, 800, "#334155");
+
+      // status pill
+      const paid = !!c.paid;
+      const statusTxt = paid ? "مدفوع" : "غير مدفوع";
+      const pillW = 220, pillH = 56;
+      const pillX = cardX+40, pillY = cardY+52;
+
+      ctx.save();
+      ctx.fillStyle = paid ? "rgba(22,163,74,.14)" : "rgba(239,68,68,.14)";
+      ctx.strokeStyle = paid ? "rgba(22,163,74,.30)" : "rgba(239,68,68,.30)";
+      ctx.lineWidth = 2;
+      rrect(pillX, pillY, pillW, pillH, 999); ctx.fill(); ctx.stroke();
+      textL(statusTxt, pillX+22, pillY+14, 28, 900, paid ? "#15803d" : "#b91c1c");
+      ctx.restore();
+
+      // content card
+      const cX = pad, cY = cardY + cardH + 26, cW = cardW, cH = 820;
+      ctx.save();
+      ctx.shadowColor = "rgba(2,6,23,.08)";
+      ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+      ctx.fillStyle = "#ffffff";
+      rrect(cX, cY, cW, cH, 34); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = "rgba(2,6,23,.10)"; ctx.lineWidth = 2;
+      rrect(cX, cY, cW, cH, 34); ctx.stroke();
+
+      textR("تفاصيل الاشتراك", cX+cW-40, cY+36, 38, 900, "#0b1220");
+      line(cX+40, cY+96, cX+cW-40, cY+96, 0.10);
+
+      const rows = [
+        ["اسم الزبون", c.name],
+        ["رقم واتساب", cleanPhone(c.phone)],
+        ["الخدمة", c.service],
+        ["المدة", `${c.durationMonths||1} شهر`],
+        ["تاريخ البدء", c.start],
+        ["تاريخ الانتهاء", c.end],
+        ["المبلغ", money(c.price)],
+        ["طريقة الدفع", paid ? (c.paidMethod || "—") : "—"]
+      ];
+
+      let y = cY + 122;
+      const rowH = 80;
+
+      rows.forEach((r, idx)=>{
+        const label = r[0], val = r[1];
+        textR(label, cX+cW-40, y, 26, 900, "#475569");
+        const vColor = (label==="تاريخ الانتهاء" && daysLeft(c.end) !== null && daysLeft(c.end) < 0) ? "#b91c1c" : "#0b1220";
+        textR(val, cX+cW-40, y+36, 30, 900, vColor);
+        if(idx !== rows.length-1) line(cX+40, y+rowH, cX+cW-40, y+rowH, 0.08);
+        y += rowH;
+      });
+
+      // superkey icon
+      if(paid && c.paidMethod && isSuperKeyMethod(c.paidMethod) && settings.superKeyIconDataUrl){
+        try{
+          const img = await loadImage(settings.superKeyIconDataUrl);
+          ctx.save();
+          ctx.globalAlpha = 0.98;
+          ctx.drawImage(img, cX+50, cY + 122 + (7*rowH) + 36, 40, 40);
+          ctx.restore();
+        }catch(e){}
+      }
+
+      // footer
+      const footY = RECEIPT_H - 170;
+      ctx.save();
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#334155";
+      ctx.font = `900 24px Tajawal, Arial`;
+      ctx.fillText(`شكراً لاختيارك ${settings.storeName || "متجرنا"}`, RECEIPT_W/2, footY);
+      ctx.fillText(`للاستفسار: ${settings.whatsappOwner || ""}`, RECEIPT_W/2, footY+36);
+      ctx.restore();
+
+      return canvas.toDataURL("image/png");
+    }
+
+    async function downloadReceiptPng(id){
+      const c = customers.find(x=>x.id===id);
+      if(!c) return;
+
+      const dataUrl = await buildReceiptDataUrl(c);
+      window.__lastReceiptDataUrl = dataUrl;
+
+      const blob = dataUrlToBlob(dataUrl);
+      const filename = `receipt-${(c.name||"customer").replace(/\s+/g,'-')}-${ymd()}.png`;
+
+      // Web Share (Android)
+      try{
+        const file = new File([blob], filename, { type: "image/png" });
+        if(navigator.canShare && navigator.canShare({ files: [file] })){
+          await navigator.share({ files: [file], title: "Receipt", text: "وصل" });
+          showToast("تم", "اختر حفظ/Files/المعرض من نافذة المشاركة", null, 4200);
+          return;
+        }
+      }catch(e){}
+
+      // Blob download
+      try{
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(()=> URL.revokeObjectURL(url), 2500);
+        showToast("تم", "بدأ تنزيل صورة الوصل", null, 2500);
+        return;
+      }catch(e){}
+
+      // WebViewer fallback
+      bridgeSend("RECEIPT_PNG:" + dataUrl);
+      openExternal(dataUrl);
+      showToast("تنبيه", "إذا ما نزل داخل WebView، انفتح خارجياً حتى تحفظه. (Kodular) استقبل RECEIPT_PNG للحفظ التلقائي.", null, 5200);
+    }
+
+    function openReceipt(id){
+      const c = customers.find(x=>x.id===id);
+      if(!c) return;
+
+      const paid = !!c.paid;
+      const st = statusOf(c);
+
+      const body = `
+        <h3>الوصل داخل الموقع</h3>
+        <p class="subtxt">الوصل يتجهّز تلقائياً كـ <b>صورة PNG</b> (حتى تقدر تنزله وترسله). كل البيانات هنا ديناميكية.</p>
+
+        <div class="receipt-modal-wrap">
+          <div class="card" style="box-shadow:none;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div style="font-weight:900;font-size:1rem;">${escapeHtml(c.name)}</div>
+              <div>
+                ${paid ? `<span class="status-pill ok">مدفوع</span>` : `<span class="status-pill bad">غير مدفوع</span>`}
+                ${st.expired ? `<span class="status-pill bad">منتهي</span>` : (st.soon ? `<span class="status-pill warn">${daysLeftHuman(st.dl)}</span>` : `<span class="status-pill ok">فعّال</span>`)}
+              </div>
+            </div>
+
+            <div class="receipt-kv" style="margin-top:10px;">
+              <div class="kv"><div class="k">الخدمة</div><div class="v">${escapeHtml(c.service)}</div></div>
+              <div class="kv"><div class="k">الانتهاء</div><div class="v">${escapeHtml(c.end)}</div></div>
+              <div class="kv"><div class="k">المبلغ</div><div class="v">${money(c.price)}</div></div>
+              <div class="kv"><div class="k">طريقة الدفع</div><div class="v">${paid ? escapeHtml(c.paidMethod || "—") : "—"}</div></div>
+            </div>
+          </div>
+
+          <div class="receipt-preview">
+            <div id="rcptBox">
+              <div class="hint">سيتم تجهيز صورة الوصل…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid cols-2" style="margin-top:12px;">
+          <button class="btn primary full" onclick="downloadReceiptPng('${id}')">تنزيل الوصل (PNG)</button>
+          <button class="btn soft full" onclick="hideModal()">إغلاق</button>
+        </div>
+      `;
+      showModal(body);
+
+      setTimeout(async ()=>{
+        const imgUrl = await buildReceiptDataUrl(c);
+        const box = document.getElementById("rcptBox");
+        if(!box) return;
+        box.innerHTML = `<img class="receipt-img" src="${imgUrl}" alt="receipt" />`;
+        window.__lastReceiptDataUrl = imgUrl;
+      }, 0);
+    }
+
+    function openQuickSale(){
+      const html = `
+        <h3>بيع سريع</h3>
+        <p class="subtxt">يسجل دخل اليوم بدون إضافة زبون.</p>
+        <label>المبلغ (دينار)</label><input id="qsAmount" type="number" value="15000"/>
+        <div style="margin-top:10px;"><label>ملاحظة (اختياري)</label><input id="qsNote" placeholder="وصف بسيط"/></div>
+        <div class="grid cols-2" style="margin-top:12px;">
+          <button class="btn primary full" onclick="addQuickSale()">حفظ</button>
+          <button class="btn soft full" onclick="hideModal()">إلغاء</button>
+        </div>
+      `;
+      showModal(html);
+    }
+    function addQuickSale(){
+      const amount = Number(document.getElementById("qsAmount").value||0);
+      if(amount<=0) return alert("اكتب مبلغ صحيح");
+      const note = (document.getElementById("qsNote").value||"").trim();
+      const item = { id: uid(), ts: nowISO(), amount, note };
+      sales.unshift(item); sales = sales.slice(0, 1200);
+      save(K_SALES, sales);
+      addActivity("sale", `بيع سريع${note? ": "+note:""}`, amount);
+      hideModal(); renderHome(); showToast("تم", "تم تسجيل البيع");
+    }
+
+    function openMenu(){
+      const body = `
+        <h3>القائمة</h3>
+        <p class="subtxt">إعدادات المتجر + أدوات ذكية + نسخ احتياطي.</p>
+
+        <div class="grid cols-2">
+          <button class="btn soft full" onclick="openSettings()">
+            <svg><use href="#i-settings"></use></svg>
+            الإعدادات
+          </button>
+          <button class="btn soft full" onclick="openBackup()">
+            <svg><use href="#i-receipt"></use></svg>
+            نسخة احتياطية
+          </button>
+        </div>
+
+        <div class="grid cols-2" style="margin-top:10px;">
+          <button class="btn soft full" onclick="openContactCenter('soon')">مركز التواصل</button>
+          <button class="btn soft full" onclick="openReminders()">المنتهي قريباً</button>
+        </div>
+
+        <div class="grid cols-2" style="margin-top:10px;">
+          <button class="btn soft full" onclick="go('add'); hideModal();">إضافة اشتراك</button>
+          <button class="btn soft full" onclick="hideModal()">إغلاق</button>
+        </div>
+      `;
+      showModal(body);
+    }
+
+    function fileToDataUrl(file){
+      return new Promise((resolve, reject)=>{
+        const r = new FileReader();
+        r.onload = ()=> resolve(String(r.result||""));
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function openSettings(){
+      const body = `
+        <h3>الإعدادات</h3>
+        <p class="subtxt">أضف شعار المتجر + صورة علامة سوبر كي.</p>
+
+        <div class="card" style="box-shadow:none;">
+          <div style="font-weight:900; margin-bottom:8px;">بيانات المتجر</div>
+          <label>اسم المتجر</label><input id="sStore" value="${escapeHtml(settings.storeName)}"/>
+          <div class="row2" style="margin-top:10px;">
+            <div><label>واتساب</label><input id="sWA" value="${escapeHtml(settings.whatsappOwner)}"/></div>
+            <div><label>انستقرام</label><input id="sIG" value="${escapeHtml(settings.instagramUrl)}"/></div>
+          </div>
+        </div>
+
+        <div class="card" style="box-shadow:none;">
+          <div style="font-weight:900; margin-bottom:8px;">المظهر</div>
+          <div class="row2">
+            <div><label>الثيم</label>
+              <select id="sTheme"><option value="system">حسب الجهاز</option><option value="light">فاتح</option><option value="dark">داكن</option></select>
+            </div>
+            <div><label>اللون الأساسي</label><input id="sAccent" type="color" value="${escapeHtml(settings.accent || DEFAULT_SETTINGS.accent)}"/></div>
+          </div>
+          <div style="margin-top:10px;"><label>قريب الانتهاء خلال (يوم)</label><input id="sRemind" type="number" min="0" max="14" value="${getRemindDays()}"/></div>
+        </div>
+
+        <div class="card" style="box-shadow:none;">
+          <div style="font-weight:900; margin-bottom:8px;">الصور</div>
+          <label>لوغو المتجر</label><input type="file" id="sLogoFile" accept="image/*"/>
+          <div class="muted" style="margin-top:8px;">${settings.logoDataUrl ? "✅ لوغو موجود" : "—"}</div>
+          <div style="height:10px;"></div>
+          <label>صورة علامة سوبر كي</label><input type="file" id="sSKFile" accept="image/*"/>
+          <div class="muted" style="margin-top:8px;">${settings.superKeyIconDataUrl ? "✅ سوبر كي موجود" : "—"}</div>
+          <div class="grid cols-2" style="margin-top:10px;">
+            <button class="btn soft full" onclick="settings.logoDataUrl=''; showToast('تم','حذف اللوغو (اضغط حفظ)');">حذف اللوغو</button>
+            <button class="btn soft full" onclick="settings.superKeyIconDataUrl=''; showToast('تم','حذف علامة سوبر كي (اضغط حفظ)');">حذف سوبر كي</button>
+          </div>
+        </div>
+
+        
+        <div class="card" style="box-shadow:none;">
+          <div style="font-weight:900; margin-bottom:8px;">قوالب واتساب</div>
+          <label>تذكير</label>
+          <textarea id="sTplR" style="min-height:110px;">${escapeHtml(settings.waTemplates?.reminder || DEFAULT_SETTINGS.waTemplates.reminder)}</textarea>
+          <label style="margin-top:10px;">حالة</label>
+          <textarea id="sTplS" style="min-height:110px;">${escapeHtml(settings.waTemplates?.status || DEFAULT_SETTINGS.waTemplates.status)}</textarea>
+          <label style="margin-top:10px;">شكر الدفع</label>
+          <textarea id="sTplT" style="min-height:110px;">${escapeHtml(settings.waTemplates?.thanks || DEFAULT_SETTINGS.waTemplates.thanks)}</textarea>
+          <div class="muted" style="margin-top:8px;">المتغيرات: {store} {name} {service} {end} {daysLeftHuman} {paidStatus}</div>
+        </div>
+
+<div class="grid cols-2" style="margin-top:12px;">
+          <button class="btn primary full" onclick="saveSettings()">حفظ</button>
+          <button class="btn soft full" onclick="hideModal()">إغلاق</button>
+        </div>
+      `;
+      showModal(body);
+      setTimeout(()=>{
+        document.getElementById("sTheme").value = settings.theme || "system";
+        const lf = document.getElementById("sLogoFile");
+        const skf = document.getElementById("sSKFile");
+        if(lf) lf.onchange = async ()=>{ const f = lf.files && lf.files[0]; if(!f) return; settings.logoDataUrl = await fileToDataUrl(f); showToast("تم","تم حفظ اللوغو (اضغط حفظ)"); };
+        if(skf) skf.onchange = async ()=>{ const f = skf.files && skf.files[0]; if(!f) return; settings.superKeyIconDataUrl = await fileToDataUrl(f); showToast("تم","تم حفظ علامة سوبر كي (اضغط حفظ)"); };
+      },0);
+    }
+
+    function saveSettings(){
+      settings.storeName = (document.getElementById("sStore").value||"").trim() || DEFAULT_SETTINGS.storeName;
+      settings.whatsappOwner = (document.getElementById("sWA").value||"").trim() || DEFAULT_SETTINGS.whatsappOwner;
+      settings.instagramUrl = (document.getElementById("sIG").value||"").trim() || DEFAULT_SETTINGS.instagramUrl;
+      settings.theme = document.getElementById("sTheme").value || "system";
+      settings.accent = document.getElementById("sAccent").value || DEFAULT_SETTINGS.accent;
+      settings.remindDaysBefore = Number(document.getElementById("sRemind").value||1);
+
+      settings.waTemplates = settings.waTemplates || {};
+      settings.waTemplates.reminder = (document.getElementById("sTplR")?.value || "").trim() || DEFAULT_SETTINGS.waTemplates.reminder;
+      settings.waTemplates.status   = (document.getElementById("sTplS")?.value || "").trim() || DEFAULT_SETTINGS.waTemplates.status;
+      settings.waTemplates.thanks   = (document.getElementById("sTplT")?.value || "").trim() || DEFAULT_SETTINGS.waTemplates.thanks;
+      save(K_SETTINGS, settings);
+      applyTheme();
+      updateHeaderUI();
+      hideModal();
+      showToast("تم", "تم حفظ الإعدادات");
+      renderAll();
+    }
+
+    function openBackup(){
+      const pack = { settings, customers, sales, activity, exportedAt: nowISO() };
+      const json = JSON.stringify(pack, null, 2);
+      window.__backupJSON = json;
+      const body = `
+        <h3>نسخة احتياطية</h3>
+        <p class="subtxt">تصدير أو استيراد ملف JSON.</p>
+        <div class="grid cols-2">
+          <button class="btn primary full" onclick="downloadBackup()">تصدير JSON</button>
+          <button class="btn soft full" onclick="copyBackup()">نسخ JSON</button>
+        </div>
+        <div style="margin-top:12px;"><label>استيراد (JSON)</label><input type="file" id="impFile" accept="application/json"/></div>
+        <div class="grid cols-2" style="margin-top:12px;">
+          <button class="btn success full" onclick="importBackup()">استيراد</button>
+          <button class="btn danger full" onclick="resetAll()">تصفير الكل</button>
+        </div>
+      `;
+      showModal(body);
+    }
+    function downloadBackup(){
+      const blob = new Blob([window.__backupJSON || "{}"], { type:"application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `CD-PRO-backup-${ymd()}.json`;
+      a.click();
+      setTimeout(()=> URL.revokeObjectURL(a.href), 2000);
+    }
+    async function copyBackup(){
+      try{ await navigator.clipboard.writeText(window.__backupJSON || ""); showToast("تم","تم نسخ النسخة الاحتياطية"); }
+      catch(e){ alert("المتصفح لم يسمح بالنسخ. استخدم التصدير."); }
+    }
+    async function importBackup(){
+      const f = document.getElementById("impFile").files[0];
+      if(!f) return alert("اختر ملف أولاً");
+      const txt = await f.text();
+      try{
+        const pack = JSON.parse(txt);
+        if(pack.settings) settings = deepMerge(structuredClone(DEFAULT_SETTINGS), pack.settings);
+        if(Array.isArray(pack.customers)) customers = pack.customers;
+        if(Array.isArray(pack.sales)) sales = pack.sales;
+        if(Array.isArray(pack.activity)) activity = pack.activity;
+        save(K_SETTINGS, settings); save(K_CUSTOMERS, customers); save(K_SALES, sales); save(K_ACTIVITY, activity);
+        applyTheme(); updateHeaderUI();
+        hideModal(); showToast("تم","تم الاستيراد"); renderAll();
+      }catch(e){ alert("ملف غير صالح"); }
+    }
+    function resetAll(){
+      const ok = prompt("اكتب كلمة (حذف) للتأكيد:");
+      if(ok !== "حذف") return;
+      localStorage.removeItem(K_SETTINGS); localStorage.removeItem(K_CUSTOMERS); localStorage.removeItem(K_SALES); localStorage.removeItem(K_ACTIVITY);
+      settings = structuredClone(DEFAULT_SETTINGS); customers=[]; sales=[]; activity=[];
+      applyTheme(); updateHeaderUI();
+      hideModal(); showToast("تم","تم تصفير البيانات"); renderAll(); go("home");
+    }
+
+    function openReminders(){
+      const d = getRemindDays();
+      const list = customers
+        .map(c=> ({c, st: statusOf(c)}))
+        .filter(x=> x.st.dl !== null && x.st.dl >= 0 && x.st.dl <= d)
+        .sort((a,b)=> a.st.dl - b.st.dl);
+
+      const rows = list.map(x=>{
+        return `
+          <div class="sub ${x.st.soon ? "soon":""}">
+            <div class="sub-top">
+              <div>
+                <div class="sub-name">${escapeHtml(x.c.name)} <span class="status-pill warn">${daysLeftHuman(x.st.dl)}</span></div>
+                <div class="sub-meta"><div>الخدمة: ${escapeHtml(x.c.service)}</div><div>الانتهاء: ${escapeHtml(x.c.end)}</div></div>
+              </div>
+              <button class="btn soft" onclick="openActions('${x.c.id}')">فتح</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const body = `
+        <h3>قريب الانتهاء</h3>
+        <p class="subtxt">يظهر الاشتراكات التي تنتهي خلال ${d} يوم.</p>
+        ${rows || `<div class="muted">لا يوجد</div>`}
+        <div class="grid cols-2" style="margin-top:12px;">
+          <button class="btn soft full" onclick="hideModal()">إغلاق</button>
+          <button class="btn primary full" onclick="go('subs'); hideModal();">فتح قائمة المشتركين</button>
+        </div>
+      `;
+      showModal(body);
+    }
+
+    function updateHeaderUI(){
+      document.getElementById("uiStoreName").textContent = settings.storeName || DEFAULT_SETTINGS.storeName;
+      const avatar = document.getElementById("uiLogo");
+      avatar.innerHTML = "";
+      if(settings.logoDataUrl){
+        const img = document.createElement("img");
+        img.src = settings.logoDataUrl;
+        avatar.appendChild(img);
+      }else{
+        const span = document.createElement("span");
+        span.textContent = (settings.storeName||"CD").trim().slice(0,2).toUpperCase();
+        avatar.appendChild(span);
+      }
+    }
+
+    function renderHome(){
+      document.getElementById("uiTodayLine").textContent = `اليوم: ${ymd()}`;
+      document.getElementById("stTodayIncome").textContent = money(sumIncomeToday());
+      document.getElementById("stTotalIncome").textContent = money(sumIncomeAll());
+      document.getElementById("stActive").textContent = countActive();
+      document.getElementById("stExpSoon").textContent = countSoon();
+      document.getElementById("lblExpSoon").textContent = `قريب الانتهاء (${getRemindDays()}ي)`;
+
+      const d = getRemindDays();
+      const soon = customers
+        .map(c=> ({c, st: statusOf(c)}))
+        .filter(x=> x.st.dl !== null && x.st.dl >= 0 && x.st.dl <= d)
+        .sort((a,b)=> a.st.dl - b.st.dl)
+        .slice(0, 6);
+
+      document.getElementById("uiSoonList").innerHTML = soon.length ? soon.map(x=> subCardMini(x.c, x.st)).join("") : `<div class="muted">لا يوجد حالياً</div>`;
+
+      const a = activity.slice(0, 18).map(it=>{
+        const d = new Date(it.ts);
+        const ts = `${ymd(d)} ${d.toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"})}`;
+        const amt = (it.amount!==null && it.amount!==undefined) ? ` — ${money(it.amount)}` : "";
+        return `<div class="muted" style="margin:8px 0;">• ${escapeHtml(it.text)} <span style="opacity:.9">(${ts})</span>${amt}</div>`;
+      }).join("");
+      document.getElementById("uiActivity").innerHTML = a || `<div class="muted">لا يوجد</div>`;
+    }
+
+    function subCardMini(c, st){
+      const paidPill = c.paid ? `<span class="status-pill ok">مدفوع</span>` : `<span class="status-pill bad">غير مدفوع</span>`;
+      const statusPill = st.expired ? `<span class="status-pill bad">منتهي</span>` : (st.soon ? `<span class="status-pill warn">قريب</span>` : `<span class="status-pill ok">فعّال</span>`);
+      const cls = `${st.expired?"expired":""} ${st.soon?"soon":""} ${c.vip?"vip":""}`.trim();
+      const igDisabled = normalizeHandle(c.igUser||"") ? "" : "disabled";
+      const endColor = st.expired ? "color:#b91c1c;" : (st.soon ? "color:#b45309;" : "");
+      return `
+        <div class="sub ${cls}">
+          <div class="sub-top">
+            <div style="min-width:0; flex:1;">
+              <p class="sub-name" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.name)}</span>
+                ${statusPill}
+                ${paidPill}
+                ${c.vip?`<span class="status-pill" style="border-color:rgba(139,92,246,.35);background:rgba(139,92,246,.10);color:#8b5cf6;">VIP</span>`:""}
+              </p>
+              <div class="sub-meta">
+                <div>الخدمة: <b>${escapeHtml(c.service)}</b> • المبلغ: <b>${money(c.price)}</b></div>
+                <div>الانتهاء: <b style="${endColor}">${escapeHtml(c.end)}</b> ${st.soon && !st.expired ? `<span class="muted">(${daysLeftHuman(st.dl)})</span>` : ``}</div>
+                ${(c.igUser||c.waUser) ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+                  ${c.waUser ? `<span class="muted">واتساب: ${escapeHtml(c.waUser)}</span>` : ``}
+                  ${c.igUser ? `<span class="muted">انستقرام: ${escapeHtml(normalizeHandle(c.igUser))}</span>` : ``}
+                </div>` : ``}
+              </div>
+
+              <div class="quick-actions">
+                <button class="qbtn wa" onclick="sendWA('${c.id}','auto')" aria-label="واتساب"><svg><use href="#i-wa"></use></svg></button>
+                <button class="qbtn ig ${igDisabled}" onclick="openIG('${c.id}')" aria-label="انستقرام"><svg><use href="#i-ig"></use></svg></button>
+                <button class="qbtn rcpt" onclick="downloadReceiptPng('${c.id}')" aria-label="تنزيل الوصل"><svg><use href="#i-download"></use></svg></button>
+                <button class="qbtn edit" onclick="openEdit('${c.id}')" aria-label="تعديل"><svg><use href="#i-edit"></use></svg></button>
+                <button class="qbtn more" onclick="openActions('${c.id}')" aria-label="تفاصيل"><svg><use href="#i-more"></use></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openActions(id){
+      const c = customers.find(x=>x.id===id);
+      if(!c) return;
+      const st = statusOf(c);
+
+      const statusPill = st.expired ? `<span class="status-pill bad">منتهي</span>` : (st.soon ? `<span class="status-pill warn">قريب</span>` : `<span class="status-pill ok">فعّال</span>`);
+      const paidPill = c.paid ? `<span class="status-pill ok">مدفوع</span>` : `<span class="status-pill bad">غير مدفوع</span>`;
+      const igDisabled = normalizeHandle(c.igUser||"") ? "" : "disabled";
+
+      const body = `
+        <h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.name)}</span>
+          ${statusPill} ${paidPill}
+        </h3>
+
+        <p class="subtxt">
+          الخدمة: <b>${escapeHtml(c.service)}</b> • الانتهاء: <b>${escapeHtml(c.end)}</b>
+          ${st.soon && !st.expired ? ` • المتبقي: <b>${daysLeftHuman(st.dl)}</b>` : ``}
+        </p>
+
+        <div class="card" style="box-shadow:none;">
+          <div class="muted">رقم واتساب: <b style="color:var(--ink)">${escapeHtml(cleanPhone(c.phone))}</b></div>
+          ${c.waUser ? `<div class="muted" style="margin-top:6px;">اسم/يوزر واتساب: <b style="color:var(--ink)">${escapeHtml(c.waUser)}</b></div>` : ``}
+          ${c.igUser ? `<div class="muted" style="margin-top:6px;">يوزر انستقرام: <b style="color:var(--ink)">${escapeHtml(normalizeHandle(c.igUser))}</b></div>` : ``}
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn soft" onclick="copyText('${escapeHtml(cleanPhone(c.phone))}')">نسخ الرقم</button>
+            ${c.igUser ? `<button class="btn soft" onclick="copyText('${escapeHtml(normalizeHandle(c.igUser))}')">نسخ يوزر IG</button>` : ``}
+          </div>
+        </div>
+
+        <div class="grid cols-2">
+          <button class="btn ${c.paid ? "soft":"success"} full" onclick="togglePaidFlow('${c.id}')">${c.paid ? "إلغاء الدفع" : "تم دفع"}</button>
+          <button class="btn primary full" onclick="downloadReceiptPng('${c.id}')">إظهار/تنزيل الوصل</button>
+        </div>
+
+        <div class="grid cols-2" style="margin-top:10px;">
+          <button class="btn soft full" onclick="sendWA('${c.id}','auto')">راسل واتساب (ذكي)</button>
+          <button class="btn soft full ${igDisabled}" onclick="openIG('${c.id}')">راسل انستقرام</button>
+        </div>
+
+        <div class="grid cols-2" style="margin-top:10px;">
+          <button class="btn soft full" onclick="sendWA('${c.id}','status')">واتساب: حالة</button>
+          <button class="btn soft full" onclick="sendWA('${c.id}','reminder')">واتساب: تذكير</button>
+        </div>
+
+        <div class="grid cols-2" style="margin-top:10px;">
+          <button class="btn ${c.paid ? "success":"soft"} full" onclick="sendWA('${c.id}','thanks')" ${c.paid ? "" : "disabled"} style="${c.paid ? "" : "opacity:.55;"}">واتساب: شكر الدفع</button>
+          <button class="btn soft full" onclick="contactAuto('${c.id}')">تواصل تلقائي (IG/WA)</button>
+        </div>
+
+        <div class="grid cols-2" style="margin-top:10px;">
+          <button class="btn soft full" onclick="openEdit('${c.id}')">تعديل</button>
+          <button class="btn soft full" onclick="confirmRenew('${c.id}')">تجديد</button>
+        </div>
+
+        <div class="grid cols-2" style="margin-top:10px;">
+          <button class="btn danger full" onclick="deleteCustomer('${c.id}')">حذف</button>
+          <button class="btn soft full" onclick="hideModal()">إغلاق</button>
+        </div>
+      `;
+      showModal(body);
+    }
+
+    function renderSubs(){
+      const q = (document.getElementById("qSub").value||"").trim().toLowerCase();
+      const list = customers
+        .map(c=> ({c, st: statusOf(c)}))
+        .filter(x=>{
+          const c = x.c, st=x.st;
+          if(filter==="active" && (st.dl===null || st.dl<0)) return false;
+          if(filter==="soon" && !(st.dl!==null && st.dl>=0 && st.dl<=getRemindDays())) return false;
+          if(filter==="expired" && !(st.dl!==null && st.dl<0)) return false;
+          if(filter==="unpaid" && c.paid) return false;
+          if(filter==="paid" && !c.paid) return false;
+          if(filter==="vip" && !c.vip) return false;
+
+          if(!q) return true;
+          const hay = `${c.name} ${c.phone} ${c.service} ${c.igUser||""} ${c.waUser||""}`.toLowerCase();
+          return hay.includes(q);
+        })
+        .sort((a,b)=> (a.st.dl ?? 999999) - (b.st.dl ?? 999999));
+
+      document.getElementById("uiCountLine").textContent = `${list.length} / ${customers.length}`;
+      document.getElementById("uiSubs").innerHTML = list.map(x=> subCardMini(x.c, x.st)).join("") || `<div class="muted">لا يوجد</div>`;
+    }
+
+    function renderAddInit(){
+      renderServicesSelect();
+      document.getElementById("fStart").value = ymd();
+      calcEnd();
+      document.getElementById("fPrice").dataset.auto="1";
+      applyServiceDefaults();
+    }
+
+    function renderAll(){ renderHome(); renderSubs(); }
+
+    function init(){
+      applyTheme();
+      updateHeaderUI();
+      renderAddInit();
+      renderHome();
+    }
+    init();
+  </script>
+</body>
+</html>
